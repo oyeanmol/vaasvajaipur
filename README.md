@@ -1,24 +1,31 @@
-# Captured Cart Creation
+# VAASVA Jaipur
 
-Implement exactly the screenshot and nothing else
+Contemporary Indian ethnic fashion storefront built with TanStack Start, TanStack Router, React 19, TypeScript, Vite 8, and Nitro.
 
-This project was built with [Lovable](https://lovable.dev).
+## Tech Stack
 
-## Build with Lovable
+- **Framework:** TanStack Start & TanStack Router
+- **UI:** React 19, Tailwind CSS v4, Radix UI, Motion
+- **Build & Server:** Vite 8 + Nitro 3 (Vercel preset)
+- **Testing & Linting:** Vitest, ESLint, Oxlint
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/9f6ab4d2-3d07-42a2-a6af-197b5a16c815).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Local Development
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+The development server runs at `http://localhost:8080`.
+
+## Scripts
+
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Build for production (`.vercel/output/`)
+- `npm run lint` — Run ESLint and Oxlint
+- `npm run test` — Run unit tests with Vitest
+
+## Deployment
+
+This repository is configured for **Vercel** (`vercel.json` with `framework: "tanstack-start"` and Nitro `vercel` preset).
+Connect the GitHub repository in Vercel and deploy with the default build settings.

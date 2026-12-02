@@ -76,16 +76,6 @@ const STARTER_NOT_CLEAN = {
     "typescript/no-unsafe-type-assertion",
     "unicorn/numeric-separators-style",
   ],
-  "src/lib/lovable-error-reporting.ts": [
-    "@nkzw/no-instanceof",
-    "anti-slop/no-runtime-typeof",
-    "anti-slop/no-unknown-parameters",
-    "curly",
-    "no-underscore-dangle",
-    "quality/no-unsafe-dictionary-type",
-    "typescript/consistent-type-assertions",
-    "typescript/explicit-module-boundary-types",
-  ],
   "src/lib/utils.ts": [
     "import/consistent-type-specifier-style",
     "typescript/array-type",
