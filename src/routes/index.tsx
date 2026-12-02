@@ -1,23 +1,34 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect, useRef } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Star, Instagram } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Button } from '@/components/ui/button';
+import { ProductGrid } from '@/components/store/product-card';
+import { products, categories, campaigns, editorialImage, pageHead } from '@/lib/store/catalog';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+export const Route = createFileRoute('/')({
+ head: () => ({meta:[...pageHead('VAASVA — A little Jaipur. A lot of you.','Discover contemporary Indian ethnic fashion, beautifully crafted sarees and pieces for everyday celebrations.').meta,{property:'og:image',content:campaigns[0]?.poster ?? editorialImage},{name:'twitter:image',content:campaigns[0]?.poster ?? editorialImage}]}),
+ component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function Reveal({children,className=''}:{children:ReactNode;className?:string}):ReactElement {const reduced=useReducedMotion();return <motion.section className={className} initial={reduced===true?false:{opacity:0,y:25}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:0.08}} transition={{duration:0.65}}>{children}</motion.section>;}
+function Hero():ReactElement {
+ const [slide,setSlide]=useState(0);const [paused,setPaused]=useState(false);const video=useRef<HTMLVideoElement>(null);const reduced=useReducedMotion();const campaign=campaigns[slide] ?? campaigns[0];
+ useEffect(()=>{if(paused||reduced===true){return;}const timer=setInterval(()=>{setSlide((current)=>(current+1)%campaigns.length);},10000);return ()=>{clearInterval(timer);};},[paused,reduced]);
+ useEffect(()=>{const element=video.current;if(element===null){return;}if(paused||reduced===true){element.pause();}else{void element.play().catch(()=>{});}},[paused,reduced,slide]);
+ if(campaign===undefined){return <></>;}
+ return <section className="campaign-hero" aria-label="VAASVA fashion campaigns"><AnimatePresence mode="sync"><motion.div key={slide} className="campaign-film" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:1.1}}><video ref={video} autoPlay={reduced!==true} loop muted playsInline preload="metadata" poster={campaign.poster} src={campaign.video} aria-label={campaign.title}/></motion.div></AnimatePresence><div className="hero-shade"/><div className="hero-content"><AnimatePresence mode="wait"><motion.div key={slide} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}} transition={{duration:0.55}}><span className="eyebrow">{campaign.label}</span><h1>{campaign.title}</h1><p>{campaign.subtitle}</p><Button variant="campaign" asChild><Link to="/category/$category" params={{category:campaign.category}}>Discover the collection <ArrowUpRight/></Link></Button></motion.div></AnimatePresence></div><div className="hero-bottom"><span className="hero-signature">A little Jaipur. A lot of you.</span><div className="slide-controls"><Button variant="film" size="icon" aria-label="Previous campaign" onClick={()=>{setSlide((slide+campaigns.length-1)%campaigns.length);}}><ChevronLeft/></Button>{campaigns.map((entry,index)=><Button key={entry.label} variant="film" className={`slide-dot ${slide===index?'active':''}`} aria-label={`Campaign ${index+1}`} onClick={()=>{setSlide(index);}}><span/></Button>)}<Button variant="film" size="icon" aria-label="Next campaign" onClick={()=>{setSlide((slide+1)%campaigns.length);}}><ChevronRight/></Button></div><Button variant="film" size="icon" aria-label={paused?'Play campaign':'Pause campaign'} onClick={()=>{setPaused(!paused);}}>{paused?<Play/>:<Pause/>}</Button></div><span className="hero-vertical">CRAFTED WITH HEART · WORN WITH JOY</span></section>;
+}
+function Index():ReactElement {
+ return <main><Hero/><div className="brand-ribbon"><span>ROOTED IN CRAFT</span><span className="ribbon-star">✧</span><span>MADE FOR THE MOMENT</span><span className="ribbon-star">✧</span><span>UNMISTAKABLY YOU</span></div>
+ <Reveal className="section category-section"><div className="section-heading"><div><span className="eyebrow">YOUR STYLE, YOUR STORY</span><h2>Find your kind of beautiful.</h2></div><Link to="/shop">Explore all pieces <ArrowUpRight/></Link></div><div className="category-grid">{categories.map((category,index)=><Link className="category-tile" key={category} to="/category/$category" params={{category}}><div><img src={index===1||index===2?editorialImage:products[index]?.images[0]} alt={`${category} collection`} loading="lazy"/></div><span>{category==='Sets'?'Suit Sets':category==='Co-ords'?'Co-ord Sets':category}<ArrowUpRight/></span></Link>)}</div></Reveal>
+ <Reveal className="section arrivals"><div className="section-heading"><div><span className="eyebrow">FRESH FROM JAIPUR</span><h2>New in. Already loved.</h2></div><Link to="/shop">Shop new arrivals <ArrowUpRight/></Link></div><ProductGrid items={products.slice(0,4)}/></Reveal>
+ <Reveal className="editorial-band"><img src={editorialImage} alt="Indian women wearing contemporary embroidered kurta sets in Jaipur" loading="lazy"/><div className="editorial-caption"><span className="eyebrow">THE EVERYDAY EDIT</span><h2>For the days<br/>that become stories.</h2><p>Easy silhouettes. Beautiful details.<br/>A little celebration, every day.</p><Button variant="campaign" asChild><Link to="/collections/$occasion" params={{occasion:'Everyday'}}>Meet your everyday <ArrowUpRight/></Link></Button></div><span className="editorial-note">EASE, WITH A LITTLE EXTRAORDINARY.</span></Reveal>
+ <Reveal className="craft-section"><div className="craft-image"><img src={campaigns[1]?.poster} alt="Delicate Indian silk embroidery" loading="lazy"/><span>01 / THE FINER DETAILS</span></div><div className="craft-copy"><span className="eyebrow">NOT JUST MADE. MEANINGFULLY MADE.</span><h2>There’s a story<br/>in every thread.</h2><p>From the first touch of fabric to the last delicate stitch, our pieces carry the warmth of Jaipur and the soul of Indian craft.</p><p>Traditions, reimagined. Details, considered.<br/>Beauty that feels as good as it looks.</p><Link to="/about" className="editorial-link">Step into our world <ArrowUpRight/></Link><span className="craft-signature">With love, from Jaipur.</span></div></Reveal>
+ <Reveal className="section"><div className="section-heading"><div><span className="eyebrow">THE PIECES YOU COME BACK TO</span><h2>VAASVA favourites.</h2></div><Link to="/shop">Discover the favourites <ArrowUpRight/></Link></div><ProductGrid items={products.slice(4,8)}/></Reveal>
+ <Reveal className="occasion-section"><div className="section-heading"><div><span className="eyebrow">DRESS FOR YOUR MOMENTS</span><h2>Every occasion. A little more you.</h2></div></div><div className="occasion-grid">{['Everyday','Festive','Wedding','Casual'].map((occasion,index)=><Link key={occasion} to="/collections/$occasion" params={{occasion}}><img src={index===0?editorialImage:index===1?campaigns[0]?.poster:products[index+1]?.images[0]} alt={`${occasion} Indian fashion`} loading="lazy"/><div><h3>{occasion}</h3><ArrowUpRight/></div></Link>)}</div></Reveal>
+ <Reveal className="brand-story"><span className="eyebrow">THIS IS VAASVA JAIPUR</span><h2>Old roots. New rhythms.<br/>Your kind of Indian.</h2><p>We believe that what you wear should feel like who you are.<br/>Rooted in Jaipur, reimagined for the way you live.</p><Link to="/about" className="editorial-link">Our story <ArrowUpRight/></Link></Reveal>
+ <Reveal className="reviews-section"><span className="eyebrow">WORDS THAT WARM OUR HEARTS</span><h2>Loved. Lived in. Yours.</h2><div className="reviews-grid">{[{name:'Aditi S.',city:'Mumbai',quote:'The fabric, the finish, the way it falls — every little detail feels so thoughtful. My new favourite saree.'},{name:'Priya M.',city:'Bengaluru',quote:'Exactly the kind of everyday elegance I was looking for. Beautiful without trying too hard.'},{name:'Rhea K.',city:'Jaipur',quote:'Wore it for a family celebration and felt completely myself. So many compliments!'}].map((review)=><article key={review.name}><div className="review-stars">{[1,2,3,4,5].map((star)=><Star key={star} size={13}/>)}</div><blockquote>“{review.quote}”</blockquote><span>{review.name}<small>{review.city} · Sample review</small></span></article>)}</div></Reveal>
+ <Reveal className="social-section"><div className="section-heading"><div><span className="eyebrow">A LITTLE INSPIRATION, EVERY DAY</span><h2>The VAASVA way.</h2></div><Link to="/help/$page" params={{page:'Instagram'}}><Instagram size={17}/> @vaasvajaipur <ArrowUpRight/></Link></div><div className="social-grid">{[campaigns[0]?.poster,products[2]?.images[1],editorialImage,products[3]?.images[0],campaigns[1]?.poster].map((image,index)=><Link key={index} to="/product/$id" params={{id:products[index]?.id ?? 'gulabi'}}><img src={image} alt="VAASVA style inspiration" loading="lazy"/><Instagram/></Link>)}</div></Reveal>
+ </main>;
 }

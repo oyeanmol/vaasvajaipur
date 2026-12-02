@@ -29,6 +29,12 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+## Storefront architecture
+
+- Keep the existing TanStack Router framework and give each storefront page its own route; the hosted project requires this routing stack.
+- Keep mock catalog and pricing logic in browser-safe modules, and shopping state in a shared client-side provider; the prototype must not depend on a backend.
+- Store all app photography and videos as Lovable asset pointers; this keeps downloads out of the source repository.
+
 ## Linting
 
 The `lint` script runs ESLint, then Oxlint with the strict rule set in
